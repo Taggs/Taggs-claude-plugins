@@ -68,12 +68,11 @@ the rest of the audit is unreliable until it's fixed.
 |---|---|
 | Issue closed, item not Done | Set Done |
 | Merged PR closed the issue, item still In progress | Set Done |
-| Open PR linked, item still Todo/Backlog | Set In review |
+| Open PR ready for review, item still Backlog/Plan/Ready | Set In review (a draft PR → In progress) |
 | Item has no Status at all | Set from evidence; Backlog when there is none |
-| Refined issue whose next action is a decision, not code | `Plan` — not `Backlog` (it is defined) and not `Ready` (nobody can start) |
-| Item is `Ready` but has an open `blocked_by` | `Plan` if the blocker is a decision, else report it — `Ready` claims it is executable |
-| Item is `Ready` but **parked**: deferred, gated on work nobody has started (a later phase, a gold set, a paid account, "bundle with the next run"), or a watch-only item with no action until something happens | **Backlog**, with a one-line comment saying why. `Ready` is only for work someone could start today |
-| Issue worked this session still in Backlog | In progress, or Done if it shipped |
+| Issue worked this session still in Backlog/Plan/Ready | In progress, or Done if it shipped (low-risk work may skip In review) |
+| Item is `Ready` but has an open `blocked_by` or an unanswered question | `Plan` — `Ready` claims the next session can start it |
+| Item is `Ready` or `Plan` but **parked**: deferred, gated on work nobody has started (a later phase, a gold set, a paid account, "bundle with the next run"), or watch-only | **Backlog**, with a one-line comment saying why |
 | Repo issue that is not on the board | Add it, then give it a Status |
 | Item the user owns with no assignee | Assign to their login |
 
@@ -83,11 +82,15 @@ can't answer "what is due", which is the only question it exists to answer:
 | Symptom | Fix |
 |---|---|
 | Board has no Start date / Target date field | Create both as DATE fields |
+| Open issue with no Target date | Set it to its milestone's due date (taxonomy §7) |
+| Open issue with no milestone | Assign the best-fitting milestone, then inherit its date; ask when unclear |
+| Issue Target date later than its milestone's | Report it as a slip — don't move either date |
 | Done item with no Target date | Set it to the completion date |
+| Ready item with no Start date | Set it to the day it went Ready (today, if unknown) |
 | In progress item with no Start date | Set it to the first commit or PR on that work |
 | Start date after Target date | Report — one of the two is wrong and you can't tell which |
 | Target date passed, item not Done | **Ask.** Don't move it silently |
-| Milestone with no due date | Propose one from its remaining items' target dates |
+| Milestone with no due date | Propose one from its remaining items' target dates; once confirmed, its issues inherit it |
 | Milestone with every issue closed | Close it |
 | Milestone overdue with open issues | Report, with the open count and what's blocking |
 
@@ -116,11 +119,9 @@ read and write them). Skipping this reports a fully-populated project as unset.
 Set Type, Priority and the core label directly. Removing a user's own labels, converting checklists
 and collapsing a Phase field are proposals: each one might be deliberate.
 
-**Status vs `docs/next-steps.md`** (taxonomy §8): promote every issue the memo names to at least
-`Plan`; promote to `Ready` only if it has no open blocker and no unanswered question; never demote
-an issue for being absent from the memo, and never walk `In progress`/`In review`/`Done` backwards.
-Being **parked** is a different reason and does demote: a parked `Ready` item goes to Backlog (the
-Status drift table above), because a `Ready` column full of parked work hides what can actually start.
+**`Ready` is rebuilt in Step 5**, not here (taxonomy §8): `Ready` is the next session's set, so it
+is chosen together with the plan in `docs/next-steps.md`. Never walk `In progress`/`In review`/`Done`
+backwards.
 
 ## Step 2 — Issues: close what shipped, open what's left
 
@@ -201,7 +202,7 @@ Keep the file's existing header, voice and cross-links; replace the body. The te
    blocked.
 2. **Residual from this session** — everything started and not finished, plus everything deferred,
    each linked to its issue, each with one clause on why it stopped.
-3. **Next session (5 h)** — the plan:
+3. **Next session (5 h)** — the plan: first close out every `In progress` issue, then the `Ready` set.
    - Time-boxed items summing to about **4.5 hours**, not 5. A plan that budgets the whole session
      overruns every time, and the overrun always eats the close-out.
    - Each item names its issue and the test that proves it's done.
@@ -214,9 +215,15 @@ Keep the file's existing header, voice and cross-links; replace the body. The te
 Don't let this file turn into a session diary. It is a memo about now; history belongs to git and
 the issues.
 
-**Every issue this file names must be at least `Plan` on the board (Backlog if parked), and `Ready` if unblocked and not parked** (taxonomy §8, Step 1). Do that write as
-part of this step, not as an afterthought — writing the memo and setting the statuses are the same
-act, and splitting them is how they drift.
+**Rebuild `Ready` as you write the plan** (taxonomy §8). Every planned item that is not already
+`In progress` goes to `Ready`; it must be unblocked and not parked, else it stays in `Plan` and out of
+the plan. Every unstarted `Ready` item you did not pick again goes back to `Plan`. Pick from `Plan`
+first; pulling an item straight from `Backlog` approves it, so only do that for work already agreed.
+**Set Start date to today on every item you move to `Ready`**, in the same pass (taxonomy §7).
+Afterwards the board's `Ready` + `In progress` items and the memo's plan are the same list. Do these
+writes as part of this step, not as an afterthought — writing the memo and setting the statuses are
+the same act, and splitting them is how they drift. The user may move issues between `Plan` and
+`Ready` afterwards; that is how they change the plan.
 
 ## Step 6 — Report
 

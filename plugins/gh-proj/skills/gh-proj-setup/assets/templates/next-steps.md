@@ -20,7 +20,8 @@ what. Written for someone who was not in the last session.>
 
 ## Next session (5 h)
 
-Blocking item first. Times total ~4.5 h; the slack is real, not padding.
+Open `In progress` items first, then the board's `Ready` set (same list), blocking item first.
+Times total ~4.5 h; the slack is real, not padding.
 
 | # | Item | Est. | Done when |
 |---|---|---|---|

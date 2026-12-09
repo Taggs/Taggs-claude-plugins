@@ -118,9 +118,9 @@ Then the board itself:
 - **Status** (single select): `Backlog / Plan / Ready / In progress / In review / Done`. Create all
   six at once — adding one later replaces the whole option set and **clears every stored value**
   (see the recipes file). Keep a board's existing options if it already has a working set, but
-  `Ready` must exist, because it's what `docs/next-steps.md` maps onto. Resist adding *more* —
-  boards with nine statuses get used as boards with two.
-  What each status means, and why `Plan` exists, is in taxonomy §8.
+  `Plan` and `Ready` must exist: `Ready` is the next session's set, which `docs/next-steps.md`
+  maps onto. Resist adding *more* — boards with nine statuses get used as boards with two.
+  What each status means is in taxonomy §8.
 - **Priority** (single select): `Urgent / High / Medium / Low` — **only if the org has no Priority
   issue field**. If it does, it is already there and already correct; don't add a second one.
 - **Start date** and **Target date**, both `DATE` — again, only if the org doesn't define them.
@@ -139,16 +139,17 @@ restore. The UI does not. Prefer the UI.
 
 Setting values:
 
-- **Status** from evidence — closed → Done, open PR → In review, work underway → In progress,
-  named in `docs/next-steps.md` → **Ready** when it is unblocked and nothing needs deciding first,
-  **Plan** when it is refined but waiting on a decision or has an open `blocked_by`, everything
-  else → Backlog. **Parked work is Backlog, never Ready**: deferred items, items
-  gated on work nobody has started (a later phase, a gold set, a paid account), and watch-only items
-  with nothing to do until something happens. `Ready` means someone could start it today.
-- **Start date**: the first commit or PR on that work where you know it (mark it actual), otherwise
-  the estimate — target minus expected effort in working days.
-- **Target date**: required on every issue. Order the open work into waves by dependency, give each
-  wave a date, then show the whole list for one confirmation pass. Don't fabricate deadlines
+- **Status** on every issue, from evidence — closed → Done, PR open for review → In review, work
+  underway (or a draft PR) → In progress, in the next session's plan in `docs/next-steps.md` and
+  unblocked → **Ready**, agreed work not picked for the next session (or waiting on a decision) →
+  **Plan**, everything else → **Backlog**. **Parked work is Backlog, never Ready**:
+  deferred items, items gated on work nobody has started (a later phase, a gold set, a
+  paid account), and watch-only items with nothing to do until something happens.
+- **Start date**: the first commit or PR on that work where you know it; otherwise the day the issue
+  is set to `Ready`; blank before that (taxonomy §7).
+- **Target date**: never blank. Each issue inherits its milestone's due date unless it has its own
+  earlier date (taxonomy §7), so dating milestones (Step 2) dates the issues. Order the open work
+  into milestones by dependency, then show the whole list for one confirmation pass. Don't fabricate deadlines
   silently — a made-up date nobody agreed to looks exactly like a real commitment on the board, and
   it poisons every later "is this slipping?" question. Say which dates are low-confidence.
 
@@ -158,13 +159,14 @@ Milestones are the **only** phase axis. If the project also has a Phase or Epic 
 `phase:*`/`epic:*` labels, migrate their values into milestones and retire the duplicate — see
 `references/work-item-taxonomy.md`.
 
-- Every milestone needs a **due date**, computed **bottom-up**: the latest Target date among its
-  open issues (for an all-closed milestone, the last `closed_at`). A due date invented top-down and
-  contradicted by its own contents is worse than none.
+- Every milestone needs a **due date**, and it is the authority its issues inherit (taxonomy §7).
+  When a milestone has none, propose one from its open issues' existing Target dates (the latest;
+  for an all-closed milestone, the last `closed_at`) and confirm it with the user; after that the
+  milestone's date leads and issues follow it.
   `gh api -X PATCH repos/O/R/milestones/<n> -f due_on=2026-10-15T00:00:00Z` — full ISO timestamp;
   a bare date is rejected.
-- Every open issue belongs to a milestone, or is explicitly backlog. Say which; don't leave it
-  ambiguous.
+- Every open issue belongs to a milestone, Backlog included, because its Target date comes from
+  there. Assign the best fit; ask the user when it's unclear.
 - Milestones are **phases with an end**, not buckets. "Phase 2: payments live" closes;
   "Improvements" never does, and a milestone that can't close tells you nothing about progress.
 - A cross-repo phase becomes a same-named milestone in **each** repo with work in it — GitHub
