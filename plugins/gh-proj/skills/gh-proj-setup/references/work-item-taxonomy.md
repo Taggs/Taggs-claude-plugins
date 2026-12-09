@@ -30,8 +30,9 @@ Epics and phases **are** milestones. Never a separate `Phase` board field, never
   repo that has work in it.
 - An issue can hold **exactly one** milestone. Two competing phase taxonomies over the same issues
   is a conflict to escalate, not to resolve quietly — see *Conflicts* below.
-- **Due date required.** Compute it bottom-up: the latest Target date among the milestone's open
-  issues. For a milestone with only closed issues, use the last `closed_at`.
+- **Due date required, and it is the authority**: its issues inherit it as their Target date (§7).
+  When one is missing, propose it once from the open issues' existing Target dates (the latest; for
+  a milestone with only closed issues, the last `closed_at`) and confirm with the user.
 - Never leave an open issue inside a closed milestone. Either reopen the milestone or move the
   issue out.
 
@@ -91,12 +92,21 @@ Infer a link only from something explicit: the issue says it, a decision record 
 issue plainly cannot start until another ships. Don't invent a dependency graph from theme
 similarity — a wrong blocker stops work that could have proceeded.
 
-## 7. Dates — Target required, Start expected
+## 7. Dates — Target never blank, Start set at Ready
 
-- **Target date on every issue.** No exceptions; it's what makes the board answer "what's due".
-- **Start date on every issue too**, *estimated* until it is *actual*. The estimate is the target
-  minus the expected effort in working days. It becomes actual the first time Status moves to
-  **In progress** — that transition is the moment to overwrite it.
+- **Target date on every issue, never blank.** No exceptions; it's what makes the board answer
+  "what's due". **The default is the milestone's due date**: an issue with no date of its own
+  inherits it. An issue may carry its own *earlier* date; a date later than its milestone's is a
+  slip, so report it.
+- **The milestone's due date is the authority.** Issues inherit it; it is not recomputed from them.
+  A milestone with no due date gets one proposed from its issues' dates once, for the user to
+  confirm, and from then on it leads.
+- **An issue with no milestone gets one**, so it can inherit a date: assign the best-fitting open
+  milestone, and ask the user when the fit is unclear. Backlog is not an exemption.
+- **Start date is set when Status moves to `Ready`**: the day of the move. It is overwritten with
+  the actual date the first time Status moves to **In progress**. Before `Ready`, leave Start blank
+  unless the work already started. An item that goes back from `Ready` to `Plan` keeps its Start
+  date; it is overwritten the next time the item goes to `Ready`.
 - Start must never be after Target.
 - **A target date that has already passed is never rewritten silently.** Surface the slip and let
   the owner set the new date. A board that heals its own deadlines is not evidence of anything.
@@ -105,36 +115,37 @@ similarity — a wrong blocker stops work that could have proceeded.
 
 `Backlog` → `Plan` → `Ready` → `In progress` → `In review` → `Done`.
 
-The three pre-work statuses answer **what is the next action**, not how important the issue is:
+**Every issue carries a Status.** An item with none is set from evidence, and `Backlog` when there
+is none.
 
-| Status | Means | The next action is |
-|---|---|---|
-| `Backlog` | Not yet refined | Write down what it actually is |
-| `Plan` | Refined, but a **decision or design** stands between it and code | Someone has to *choose* something |
-| `Ready` | Executable now: refined, dated, unblocked | Pick it up and write code |
+| Status | Means |
+|---|---|
+| `Backlog` | For consideration. The default for new requests and captured features: nobody has agreed to do it yet |
+| `Plan` | Planned and approved by the user or Claude, but not picked for the next session. Includes refined issues where a **decision or design** still stands between it and code |
+| `Ready` | Picked for the **next session**. Unblocked, not parked, and could be started today |
+| `In progress` | Being worked on by the user or Claude. A draft PR counts |
+| `In review` | A PR is open for review, or the work needs a human check before it is Done |
+| `Done` | Shipped or closed |
 
-`Plan` exists because "refined" and "actionable" are different things, and collapsing them forces
-two bad options: park a fully-specified issue in `Backlog` and imply it needs definition, or mark it
-`Ready` and imply someone can start. Both make the board lie. Typical `Plan` items: a question only
-the owner can answer, a design that must be agreed before implementation, an issue whose *work* is
-the decision.
+**`Ready` is the next session's set, not every ready-to-go issue.** The next session works the
+`Ready` items and closes out anything still `In progress`; that is the whole plan. So:
 
-**Move `Plan` → `Ready` when the open question is answered**, not when someone feels ready. If you
-cannot name the question, the issue is `Ready` (or `Backlog`).
-
-- **Any issue named in `docs/next-steps.md` is at least `Plan`.** That file is the statement of
-  what's next, so the board must agree with it. The rule runs **one way only**: being named
-  promotes; being absent never demotes. The memo plans the next session — it is not a census of
-  everything that is ready, and demoting on absence sweeps dated, unblocked, launch-critical work
-  into `Backlog` and makes the board lie.
-- **Promote to `Ready` only if the issue has no open blockers.** An issue with an unresolved
-  `blocked_by` link is not executable, whatever the memo says about it; give it `Plan` (if the
-  blocker is a decision) or leave it where it is and say so in the report. Promoting blocked work
-  to `Ready` is how a board ends up claiming five things can start when none can.
-- Never walk a status backwards. `In progress`, `In review` and `Done` are further along than
-  `Ready`; leave them.
-- Closed issue → `Done`. Open PR linked → `In review`. `Backlog` means **not yet refined**, so send
-  an issue there only when it genuinely lacks definition — not merely because nothing is scheduled.
+- **Close-out rebuilds `Ready` every time.** Pick the next session's items (about 4.5 h, blockers
+  first) from `Plan`, move them to `Ready`, and move every unstarted `Ready` item that was not picked
+  again back to `Plan`. The user can then move issues between `Plan` and `Ready` by hand to change
+  the set; respect those moves until the next close-out.
+- **`docs/next-steps.md` and the board say the same thing.** The memo's session plan is exactly the
+  `Ready` items plus the `In progress` ones; an issue in the plan is `Ready` (or further along), and
+  a `Ready` issue is in the plan.
+- **Only unblocked work goes to `Ready`.** An issue with an open `blocked_by` link or an unanswered
+  question stays in `Plan`. Parked work (deferred, gated on something nobody has started, or
+  watch-only) is never `Ready`.
+- **`Backlog` → `Plan` is an approval.** The user or Claude may approve. Claude approves only work
+  that is in scope and already agreed in substance; anything that changes the product, spends money
+  or reverses a decision waits for the user.
+- **`In review` is optional for low-risk work.** Docs-only changes and small tested fixes may go from
+  `In progress` straight to `Done`. Anything that needs a human check goes to `In review`.
+- Never walk `In progress`, `In review` or `Done` backwards. Closed issue → `Done`.
 
 ## Conflicts — stop and ask
 
